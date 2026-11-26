@@ -288,11 +288,10 @@ public class MySet extends List<SubSet> {
 				it1.getValue().set.intersection(it2.getValue().set);
 				if (it1.getValue().set.isEmpty()) {
 					it1.remove();
-					it2.goForward();
 				} else {
 					it1.goForward();
-					it2.goForward();
 				}
+				it2.goForward();
 			}
 		}
 		while (!it1.isOnFlag()) {
