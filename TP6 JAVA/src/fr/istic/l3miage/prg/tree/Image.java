@@ -74,11 +74,26 @@ public class Image extends AbstractImage {
 	 */
 	@Override
 	public void rotate180(AbstractImage image2) {
-		System.out.println();
-		System.out.println("-------------------------------------------------");
-		System.out.println("Fonction a ecrire");
-		System.out.println("-------------------------------------------------");
-		System.out.println();
+		Iterator<Node> it1 = this.iterator();
+		it1.clear();
+		Iterator<Node> it2 = image2.iterator();
+		rotate180Aux(it1, it2);
+	}
+
+	private void rotate180Aux(Iterator<Node> it1, Iterator<Node> it2) {
+		if (!it2.isEmpty()) {
+			it1.addValue(it2.getValue());
+			it2.goLeft();
+			it1.goRight();
+			rotate180Aux(it1, it2);
+			it2.goUp();
+			it1.goUp();
+			it2.goRight();
+			it1.goLeft();
+			rotate180Aux(it1, it2);
+			it2.goUp();
+			it1.goUp();
+		}
 	}
 
 	/**
@@ -88,11 +103,28 @@ public class Image extends AbstractImage {
 	 */
 	@Override
 	public void videoInverse() {
-		System.out.println();
-		System.out.println("-------------------------------------------------");
-		System.out.println("Fonction a ecrire");
-		System.out.println("-------------------------------------------------");
-		System.out.println();
+		if (!this.isEmpty()) {
+			Iterator<Node> it = this.iterator();
+			videoInverseAux(it);
+		}
+	}
+
+	private void videoInverseAux(Iterator<Node> it) {
+		if (!it.isEmpty()) {
+			it.goLeft();
+			videoInverseAux(it);
+			it.goUp();
+			it.goRight();
+			videoInverseAux(it);
+			it.goUp();
+			if (it.getValue() == Node.ONE) {
+				it.setValue(Node.ZERO);
+				return;
+			}
+			if (it.getValue() == Node.ZERO) {
+				it.setValue(Node.ONE);
+			}
+		}
 	}
 
 	/**
@@ -103,11 +135,27 @@ public class Image extends AbstractImage {
 	 */
 	@Override
 	public void mirrorV(AbstractImage image2) {
-		System.out.println();
-		System.out.println("-------------------------------------------------");
-		System.out.println("Fonction a ecrire");
-		System.out.println("-------------------------------------------------");
-		System.out.println();
+		Iterator<Node> it1 = this.iterator();
+		it1.clear();
+		Iterator<Node> it2 = image2.iterator();
+		mirrorVAux(it1, it2);
+	}
+
+	private void mirrorVAux(Iterator<Node> it1, Iterator<Node> it2) {
+		if (!it2.isEmpty()) {
+			
+			it1.addValue(it2.getValue());
+			it1.goLeft();
+			it2.goLeft();
+			mirrorVAux(it1, it2);
+			it1.goUp();
+			it2.goUp();
+			it1.goRight();
+			it2.goRight();
+			mirrorVAux(it1, it2);
+			it1.goUp();
+			it2.goUp();	
+		}
 	}
 
 	/**
