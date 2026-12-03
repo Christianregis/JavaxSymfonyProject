@@ -45,24 +45,21 @@ public class Image extends AbstractImage {
 	}
 
 	public void affectAux(Iterator<Node> it1, Iterator<Node> it2) {
-		if (!it2.isEmpty()) {
-			it1.addValue(it2.getValue());
 
+		if (it2.getValue() == Node.TWO) {
+			it1.addValue(it2.getValue());
 			it1.goLeft();
 			it2.goLeft();
-
 			affectAux(it1, it2);
-
 			it1.goUp();
 			it2.goUp();
-
 			it1.goRight();
 			it2.goRight();
-
 			affectAux(it1, it2);
-
 			it1.goUp();
 			it2.goUp();
+		} else {
+			it1.addValue(it2.getValue());
 		}
 	}
 
@@ -81,18 +78,20 @@ public class Image extends AbstractImage {
 	}
 
 	private void rotate180Aux(Iterator<Node> it1, Iterator<Node> it2) {
-		if (!it2.isEmpty()) {
+		if (it2.getValue() != Node.TWO) {
 			it1.addValue(it2.getValue());
-			it2.goLeft();
-			it1.goRight();
-			rotate180Aux(it1, it2);
-			it2.goUp();
-			it1.goUp();
-			it2.goRight();
+		} else {
+			it1.addValue(it2.getValue());
 			it1.goLeft();
+			it2.goRight();
 			rotate180Aux(it1, it2);
-			it2.goUp();
 			it1.goUp();
+			it2.goUp();
+			it1.goRight();
+			it2.goLeft();
+			rotate180Aux(it1, it2);
+			it1.goUp();
+			it2.goUp();
 		}
 	}
 
@@ -110,20 +109,23 @@ public class Image extends AbstractImage {
 	}
 
 	private void videoInverseAux(Iterator<Node> it) {
-		if (!it.isEmpty()) {
+		// Appliquer la verification plutot que it.getValue().state != 2 ou on peut
+		// aussi utilser
+		// it.getValue() != Node.TWO
+		if (it.getValue() == Node.TWO) {
 			it.goLeft();
 			videoInverseAux(it);
 			it.goUp();
 			it.goRight();
 			videoInverseAux(it);
 			it.goUp();
-			if (it.getValue() == Node.ONE) {
-				it.setValue(Node.ZERO);
-				return;
-			}
-			if (it.getValue() == Node.ZERO) {
-				it.setValue(Node.ONE);
-			}
+		}
+		if (it.getValue() == Node.ONE) {
+			it.setValue(Node.ZERO);
+			return;
+		}
+		if (it.getValue() == Node.ZERO) {
+			it.setValue(Node.ONE);
 		}
 	}
 
@@ -138,24 +140,59 @@ public class Image extends AbstractImage {
 		Iterator<Node> it1 = this.iterator();
 		it1.clear();
 		Iterator<Node> it2 = image2.iterator();
-		mirrorVAux(it1, it2);
+		mirrorVAux(it1, it2, true);
 	}
 
-	private void mirrorVAux(Iterator<Node> it1, Iterator<Node> it2) {
-		if (!it2.isEmpty()) {
-			
-			it1.addValue(it2.getValue());
-			it1.goLeft();
-			it2.goLeft();
-			mirrorVAux(it1, it2);
-			it1.goUp();
-			it2.goUp();
-			it1.goRight();
-			it2.goRight();
-			mirrorVAux(it1, it2);
-			it1.goUp();
-			it2.goUp();	
+	/**
+	 * @param it1      itérateur de this
+	 * @param it2      itérateur de image2
+	 * @param isMirror true si on est dans le un decoupage vertical, false pour le
+	 *                 decoupage horizontal
+	 */
+	private void mirrorVAux(Iterator<Node> it1, Iterator<Node> it2, boolean isMirror) {
+		if (it2.getValue() == Node.TWO) {
+			if (isMirror) {
+				isMirror = false;
+				it1.addValue(it2.getValue());
+
+				it2.goLeft();
+				it1.goRight();
+				mirrorVAux(it1, it2, isMirror);
+
+				it2.goUp();
+				it1.goUp();
+				it2.goRight();
+				it1.goLeft();
+
+				mirrorVAux(it1, it2, isMirror);
+				it2.goUp();
+				it1.goUp();
+
+			} else {
+				isMirror = true;
+				it1.addValue(it2.getValue());
+				it2.goLeft();
+				it1.goLeft();
+
+				mirrorVAux(it1, it2, isMirror);
+				it2.goUp();
+				it1.goUp();
+				it2.goRight();
+				it1.goRight();
+
+				mirrorVAux(it1, it2, isMirror);
+				it2.goUp();
+				it1.goUp();
+
+			}
 		}
+		if (it2.getValue() == Node.ONE) {
+			it1.addValue(Node.ONE);
+		}
+		if (it2.getValue() == Node.ZERO) {
+			it1.addValue(Node.ZERO);
+		}
+
 	}
 
 	/**
@@ -166,11 +203,55 @@ public class Image extends AbstractImage {
 	 */
 	@Override
 	public void mirrorH(AbstractImage image2) {
-		System.out.println();
-		System.out.println("-------------------------------------------------");
-		System.out.println("Fonction a ecrire");
-		System.out.println("-------------------------------------------------");
-		System.out.println();
+		Iterator<Node> it1 = this.iterator();
+		it1.clear();
+		Iterator<Node> it2 = image2.iterator();
+		mirrorHAux(it1, it2, true);
+	}
+
+	/**
+	 * 
+	 * @param it1      itérateur de this
+	 * @param it2      itérateur de image2
+	 * @param isMirror true si on est sur un decoupage vertical et false pour un
+	 *                 decoupage horizontal
+	 */
+	private void mirrorHAux(Iterator<Node> it1, Iterator<Node> it2, boolean isMirror) {
+		if (it2.getValue() == Node.TWO) {
+			if (!isMirror) {
+				isMirror = true;
+				it1.addValue(it2.getValue());
+				it1.goLeft();
+				it2.goRight();
+				mirrorHAux(it1, it2, isMirror);
+				it1.goUp();
+				it2.goUp();
+				it1.goRight();
+				it2.goLeft();
+				mirrorHAux(it1, it2, isMirror);
+				it1.goUp();
+				it2.goUp();
+			} else {
+				isMirror = false;
+				it1.addValue(it2.getValue());
+				it1.goLeft();
+				it2.goLeft();
+				mirrorHAux(it1, it2, isMirror);
+				it1.goUp();
+				it2.goUp();
+				it1.goRight();
+				it2.goRight();
+				mirrorHAux(it1, it2, isMirror);
+				it1.goUp();
+				it2.goUp();
+			}
+		}
+		if (it2.getValue() == Node.ONE) {
+			it1.addValue(Node.ONE);
+		}
+		if (it2.getValue() == Node.ZERO) {
+			it1.addValue(Node.ZERO);
+		}
 	}
 
 	/**
