@@ -150,49 +150,38 @@ public class Image extends AbstractImage {
 	 *                 decoupage horizontal
 	 */
 	private void mirrorVAux(Iterator<Node> it1, Iterator<Node> it2, boolean isMirror) {
-		if (it2.getValue() == Node.TWO) {
-			if (isMirror) {
-				isMirror = false;
-				it1.addValue(it2.getValue());
+		Node value = it2.getValue();
 
-				it2.goLeft();
-				it1.goRight();
-				mirrorVAux(it1, it2, isMirror);
-
-				it2.goUp();
-				it1.goUp();
-				it2.goRight();
-				it1.goLeft();
-
-				mirrorVAux(it1, it2, isMirror);
-				it2.goUp();
-				it1.goUp();
-
-			} else {
-				isMirror = true;
-				it1.addValue(it2.getValue());
-				it2.goLeft();
-				it1.goLeft();
-
-				mirrorVAux(it1, it2, isMirror);
-				it2.goUp();
-				it1.goUp();
-				it2.goRight();
-				it1.goRight();
-
-				mirrorVAux(it1, it2, isMirror);
-				it2.goUp();
-				it1.goUp();
-
-			}
-		}
-		if (it2.getValue() == Node.ONE) {
-			it1.addValue(Node.ONE);
-		}
-		if (it2.getValue() == Node.ZERO) {
-			it1.addValue(Node.ZERO);
+		if (value != Node.TWO) {
+			it1.addValue(value);
+			return;
 		}
 
+		it1.addValue(Node.TWO);
+		if (isMirror) {
+			it1.goRight();
+			it2.goLeft();
+			mirrorVAux(it1, it2, false);
+
+			it1.goUp();
+			it2.goUp();
+			it1.goLeft();
+			it2.goRight();
+			mirrorVAux(it1, it2, false);
+		} else {
+			it1.goLeft();
+			it2.goLeft();
+			mirrorVAux(it1, it2, true);
+
+			it1.goUp();
+			it2.goUp();
+			it1.goRight();
+			it2.goRight();
+			mirrorVAux(it1, it2, true);
+		}
+
+		it1.goUp();
+		it2.goUp();
 	}
 
 	/**
@@ -217,39 +206,38 @@ public class Image extends AbstractImage {
 	 *                 decoupage horizontal
 	 */
 	private void mirrorHAux(Iterator<Node> it1, Iterator<Node> it2, boolean isMirror) {
-		if (it2.getValue() == Node.TWO) {
+		Node value = it2.getValue();
+
+		if (value == Node.TWO) {
+			it1.addValue(Node.TWO);
+
 			if (!isMirror) {
-				isMirror = true;
-				it1.addValue(it2.getValue());
 				it1.goLeft();
 				it2.goRight();
-				mirrorHAux(it1, it2, isMirror);
+				mirrorHAux(it1, it2, true);
+
 				it1.goUp();
 				it2.goUp();
 				it1.goRight();
 				it2.goLeft();
-				mirrorHAux(it1, it2, isMirror);
-				it1.goUp();
-				it2.goUp();
+				mirrorHAux(it1, it2, true);
 			} else {
-				isMirror = false;
-				it1.addValue(it2.getValue());
 				it1.goLeft();
 				it2.goLeft();
-				mirrorHAux(it1, it2, isMirror);
+				mirrorHAux(it1, it2, false);
+
 				it1.goUp();
 				it2.goUp();
 				it1.goRight();
 				it2.goRight();
-				mirrorHAux(it1, it2, isMirror);
-				it1.goUp();
-				it2.goUp();
+				mirrorHAux(it1, it2, false);
 			}
-		}
-		if (it2.getValue() == Node.ONE) {
+
+			it1.goUp();
+			it2.goUp();
+		} else if (value == Node.ONE) {
 			it1.addValue(Node.ONE);
-		}
-		if (it2.getValue() == Node.ZERO) {
+		} else if (value == Node.ZERO) {
 			it1.addValue(Node.ZERO);
 		}
 	}
