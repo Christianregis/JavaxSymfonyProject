@@ -263,11 +263,41 @@ public class Image extends AbstractImage {
 	 */
 	@Override
 	public void zoomIn(AbstractImage image2) {
-		System.out.println();
-		System.out.println("-------------------------------------------------");
-		System.out.println("Fonction a ecrire");
-		System.out.println("-------------------------------------------------");
-		System.out.println();
+		Iterator<Node> it1 = this.iterator();
+		it1.clear();
+		Iterator<Node> it2 = image2.iterator();
+		zoomInAux(it1, it2, 1);
+	}
+
+	private void zoomInAux(Iterator<Node> it1, Iterator<Node> it2, int index) {
+		if (it2.getValue() == Node.TWO) {
+			if (index <= 2) {
+				it2.goLeft();
+				index++;
+				zoomInAux(it1, it2, index);
+				
+			} else {
+				it1.addValue(it2.getValue());
+				it1.goLeft();
+				it2.goLeft();
+				zoomInAux(it1, it2, index);
+				it1.goUp();
+				it2.goUp();
+				it1.goRight();
+				it2.goRight();
+				zoomInAux(it1, it2, index);
+				it1.goUp();
+				it2.goUp();
+			}
+		} else {
+			if (it2.getValue() == Node.ZERO) {
+				it1.addValue(Node.ZERO);
+			}
+			if (it2.getValue() == Node.ONE) {
+				it1.addValue(Node.ONE);
+			}
+		}
+
 	}
 
 	/**
