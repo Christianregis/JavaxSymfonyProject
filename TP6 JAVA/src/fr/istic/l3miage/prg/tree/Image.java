@@ -261,18 +261,18 @@ public class Image extends AbstractImage {
 		if (it2.getValue() == Node.TWO) {
 			if (index <= 2) {
 				it2.goLeft();
-				zoomInAux(it1, it2, index+1);
+				zoomInAux(it1, it2, index + 1);
 
 			} else {
 				it1.addValue(it2.getValue());
 				it1.goLeft();
 				it2.goLeft();
-				zoomInAux(it1, it2, index+1);
+				zoomInAux(it1, it2, index + 1);
 				it1.goUp();
 				it2.goUp();
 				it1.goRight();
 				it2.goRight();
-				zoomInAux(it1, it2, index+1);
+				zoomInAux(it1, it2, index + 1);
 				it1.goUp();
 				it2.goUp();
 			}
@@ -294,56 +294,84 @@ public class Image extends AbstractImage {
 	 * @param image2 image à réduire
 	 * @pre !image2.isEmpty()
 	 */
+
 	@Override
 	public void zoomOut(AbstractImage image2) {
 		Iterator<Node> it1 = this.iterator();
+		Iterator<Node> it2 = image2.iterator();
 		it1.clear();
 
-		Iterator<Node> it2 = image2.iterator();
+		it1.addValue(Node.TWO); // racine (niveau 0)
 
-		// Le quart supérieur gauche est construit, les trois autres quart sont éteints.
-		it1.addValue(Node.TWO);
-		it1.goRight();
+		it1.goRight(); // moitié inférieure : éteinte
 		it1.addValue(Node.ZERO);
 		it1.goUp();
-		it1.goLeft();
+
+		it1.goLeft(); // moitié supérieure (niveau 1)
 		it1.addValue(Node.TWO);
-		it1.goRight();
+
+		it1.goRight(); // quart supérieur droit : éteint
 		it1.addValue(Node.ZERO);
 		it1.goUp();
-		it1.goLeft();
 
+		it1.goLeft(); // quart supérieur gauche (niveau 2)
 		zoomOutAux(it1, it2, 0);
 
 		it1.goUp();
-		fusion(it1);
+		fusion(it1); // niveau 1
 		it1.goUp();
+		fusion(it1); // racine
+	}
+
+	/**
+	 * Recopie it2 (niveau L) dans it1 (niveau L+2) en réduisant d'un facteur 2.
+	 * Un nœud de niveau 14 est un bloc 2x2 : il devient un pixel (niveau 16).
+	 */
+	private void zoomOutAux(Iterator<Node> it1, Iterator<Node> it2, int level) {
+		Node value = it2.getValue();
+
+		if (value != Node.TWO) { // région uniforme : on recopie la feuille
+			it1.addValue(value);
+			return;
+		}
+
+		if (level == 14) { // bloc 2x2 mixte -> un seul pixel
+			it1.addValue(blockPixel(it2));
+			return;
+		}
+
+		it1.addValue(Node.TWO);
+		it1.goLeft();
+		it2.goLeft();
+		zoomOutAux(it1, it2, level + 1);
+		it1.goUp();
+		it2.goUp();
+
+		it1.goRight();
+		it2.goRight();
+		zoomOutAux(it1, it2, level + 1);
+		it1.goUp();
+		it2.goUp();
+
 		fusion(it1);
 	}
 
-	private void zoomOutAux(Iterator<Node> it1, Iterator<Node> it2, int level) {
-		if (it2.getValue() != Node.TWO) {
-			it1.addValue(it2.getValue());
-		} else if (level == 14) {
-			it1.addValue(Node.ZERO);
-		
+	/**
+	 * it est sur un bloc 2x2 de valeur TWO (niveau 14).
+	 * Renvoie le pixel haut-gauche (2x, 2y). L'itérateur retrouve sa position.
+	 */
+	private Node blockPixel(Iterator<Node> it) {
+		it.goLeft(); // ligne du haut (2x1)
+		Node pixel;
+		if (it.getValue() == Node.TWO) {
+			it.goLeft(); // pixel haut-gauche
+			pixel = it.getValue();
+			it.goUp();
 		} else {
-			it1.addValue(Node.TWO);
-
-			it1.goLeft();
-			it2.goLeft();
-			zoomOutAux(it1, it2, level + 1);
-			it1.goUp();
-			it2.goUp();
-
-			it1.goRight();
-			it2.goRight();
-			zoomOutAux(it1, it2, level + 1);
-			it1.goUp();
-			it2.goUp();
-
-			fusion(it1);
+			pixel = it.getValue(); // ligne uniforme
 		}
+		it.goUp();
+		return pixel;
 	}
 
 	/**
