@@ -263,7 +263,7 @@ public class Image extends AbstractImage {
 				it2.goLeft();
 				index++;
 				zoomInAux(it1, it2, index);
-				
+
 			} else {
 				it1.addValue(it2.getValue());
 				it1.goLeft();
@@ -297,11 +297,48 @@ public class Image extends AbstractImage {
 	 */
 	@Override
 	public void zoomOut(AbstractImage image2) {
-		System.out.println();
-		System.out.println("-------------------------------------------------");
-		System.out.println("Fonction a ecrire");
-		System.out.println("-------------------------------------------------");
-		System.out.println();
+		Iterator<Node> it1 = this.iterator();
+		it1.clear();
+		Iterator<Node> it2 = image2.iterator();
+		if (it2.getValue() == Node.ZERO) {
+			it1.addValue(Node.ZERO);
+			return;
+		}
+		zoomOutAux(it1, it2, 1);
+	}
+
+	private void zoomOutAux(Iterator<Node> it1, Iterator<Node> it2, int rank) {
+		if (it1.getValue() == Node.TWO && rank <= 2) {
+			it1.goRight();
+			it1.clear();
+			it1.addValue(Node.ZERO);
+			it1.goUp();
+			it1.goLeft();
+			rank++;
+			zoomOutAux(it1, it2, rank);
+		}
+
+		else if ((it1.getValue() == Node.ZERO || it1.getValue() == Node.ONE) && rank <= 2) {
+			it1.remove();
+			it1.addValue(Node.TWO);
+			it1.goLeft();
+			rank++;
+			zoomOutAux(it1, it2, rank);
+			it1.goUp();
+			it1.goRight();
+			it1.addValue(Node.ZERO);
+			it1.goUp();
+		}
+
+		if (rank > 2) {
+			it1.goRight();
+			it1.clear();
+			it1.addValue(Node.ZERO);
+			it1.goUp();
+			it1.goLeft();
+			affectAux(it1, it2);
+			it1.goUp();
+		}
 	}
 
 	/**
@@ -362,12 +399,36 @@ public class Image extends AbstractImage {
 	 */
 	@Override
 	public boolean isPixelOn(int x, int y) {
-		System.out.println();
-		System.out.println("-------------------------------------------------");
-		System.out.println("Fonction a ecrire");
-		System.out.println("-------------------------------------------------");
-		System.out.println();
-		return false;
+		Iterator<Node> it = this.iterator();
+		return isPixelOnAux(it, 0, x, y, 0, 0, 255, 255);
+	}
+
+	private boolean isPixelOnAux(Iterator<Node> it, int rank, int x, int y, int xMin, int yMin, int xMax, int yMax) {
+		if (it.getValue() == Node.ONE) {
+			return true;
+		}
+		if (it.getValue() == Node.ZERO) {
+			return false;
+		}
+		if (rank % 2 == 0) {
+			int yMiddle = (yMin + yMax) / 2;
+			if (y <= yMiddle) {
+				it.goLeft();
+				return isPixelOnAux(it, rank + 1, x, y, xMin, yMin, xMax, yMiddle);
+			} else {
+				it.goRight();
+				return isPixelOnAux(it, rank + 1, x, y, xMin, yMiddle + 1, xMax, yMax);
+			}
+		} else {
+			int xMiddle = (xMin + xMax) / 2;
+			if (x <= xMiddle) {
+				it.goLeft();
+				return isPixelOnAux(it, rank + 1, x, y, xMin, yMin, xMiddle, yMax);
+			} else {
+				it.goRight();
+				return isPixelOnAux(it, rank + 1, x, y, xMiddle + 1, yMin, xMax, yMax);
+			}
+		}
 	}
 
 	/**
@@ -397,11 +458,31 @@ public class Image extends AbstractImage {
 	 */
 	@Override
 	public boolean isIncludedIn(AbstractImage image2) {
-		System.out.println();
-		System.out.println("-------------------------------------------------");
-		System.out.println("Fonction a ecrire");
-		System.out.println("-------------------------------------------------");
-		System.out.println();
+		Iterator<Node> it1 = this.iterator();
+		Iterator<Node> it2 = image2.iterator();
+		return isIncludedInAux(it1, it2);
+	}
+
+	private boolean isIncludedInAux(Iterator<Node> it1, Iterator<Node> it2) {
+		if (it1.getValue() == Node.ZERO) {
+			return true;
+		}
+		if (it2.getValue() == Node.ONE) {
+			return true;
+		}
+		if (it1.getValue() == Node.TWO && it2.getValue() == Node.TWO) {
+			it1.goLeft();
+			it2.goLeft();
+			boolean leftPart = isIncludedInAux(it1, it2);
+			it1.goUp();
+			it2.goUp();
+			it1.goRight();
+			it2.goRight();
+			boolean rightPart = isIncludedInAux(it1, it2);
+			it1.goUp();
+			it2.goUp();
+			return leftPart && rightPart;
+		}
 		return false;
 	}
 }
