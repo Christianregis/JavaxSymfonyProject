@@ -351,11 +351,57 @@ public class Image extends AbstractImage {
 	 */
 	@Override
 	public void intersection(AbstractImage image1, AbstractImage image2) {
-		System.out.println();
-		System.out.println("-------------------------------------------------");
-		System.out.println("Fonction a ecrire");
-		System.out.println("-------------------------------------------------");
-		System.out.println();
+		Iterator<Node> it1 = this.iterator();
+		it1.clear();
+		Iterator<Node> it2 = image1.iterator();
+		Iterator<Node> it3 = image2.iterator();
+		intersectionAux(it1, it2, it3);
+	}
+
+	private void intersectionAux(Iterator<Node> it1, Iterator<Node> it2, Iterator<Node> it3) {
+		if (it2.getValue() == Node.ZERO || it3.getValue() == Node.ZERO) {
+			it1.addValue(Node.ZERO);
+			return;
+		}
+		if (it2.getValue() == Node.ONE) {
+			affectAux(it1, it3);
+			return;
+		}
+		if (it3.getValue() == Node.ONE) {
+			affectAux(it1, it2);
+			return;
+		}
+
+		it1.addValue(Node.TWO);
+		it2.goLeft();
+		it3.goLeft();
+		it1.goLeft();
+		intersectionAux(it1, it2, it3);
+		it2.goUp();
+		it3.goUp();
+		it1.goUp();
+		it2.goRight();
+		it3.goRight();
+		it1.goRight();
+		intersectionAux(it1, it2, it3);
+		it2.goUp();
+		it3.goUp();
+		it1.goUp();
+		fusion(it1);
+	}
+
+	private void fusion(Iterator<Node> it) {
+		it.goLeft();
+		Node left = it.getValue();
+		it.goUp();
+		it.goRight();
+		Node right = it.getValue();
+		it.goUp();
+
+		if (left != Node.TWO && left == right) {
+			it.clear();
+			it.addValue(left);
+		}
 	}
 
 	/**
@@ -368,17 +414,49 @@ public class Image extends AbstractImage {
 	 */
 	@Override
 	public void union(AbstractImage image1, AbstractImage image2) {
-		System.out.println();
-		System.out.println("-------------------------------------------------");
-		System.out.println("Fonction a ecrire");
-		System.out.println("-------------------------------------------------");
-		System.out.println();
+		Iterator<Node> it1 = this.iterator();
+		it1.clear();
+		Iterator<Node> it2 = image1.iterator();
+		Iterator<Node> it3 = image2.iterator();
+		unionAux(it1, it2, it3);
+	}
+
+	private void unionAux(Iterator<Node> it1, Iterator<Node> it2, Iterator<Node> it3) {
+		if (it2.getValue() == Node.ONE || it3.getValue() == Node.ONE) {
+			it1.addValue(Node.ONE);
+			return;
+		}
+		if (it2.getValue() == Node.ZERO) {
+			affectAux(it1, it3);
+			return;
+		}
+		if (it3.getValue() == Node.ZERO) {
+			affectAux(it1, it2);
+			return;
+		}
+
+		it1.addValue(Node.TWO);
+		it2.goLeft();
+		it3.goLeft();
+		it1.goLeft();
+		unionAux(it1, it2, it3);
+		it2.goUp();
+		it3.goUp();
+		it1.goUp();
+		it2.goRight();
+		it3.goRight();
+		it1.goRight();
+		unionAux(it1, it2, it3);
+		it2.goUp();
+		it3.goUp();
+		it1.goUp();
+		fusion(it1);
 	}
 
 	/**
 	 * Attention : cette fonction ne doit pas utiliser la commande isPixelOn
 	 * 
-	 * @return true si tous les points de la forme (x, x) (avec 0 <= x <= 255)
+	 * @return true si tous les points de la forme (x, x) (avec 0 <= x <= 255)
 	 *         sont allumés dans this, false sinon
 	 */
 	@Override
