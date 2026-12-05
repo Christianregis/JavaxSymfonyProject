@@ -44,7 +44,7 @@ public class Image extends AbstractImage {
 		}
 	}
 
-	public void affectAux(Iterator<Node> it1, Iterator<Node> it2) {
+	private void affectAux(Iterator<Node> it1, Iterator<Node> it2) {
 
 		if (it2.getValue() == Node.TWO) {
 			it1.addValue(it2.getValue());
@@ -261,19 +261,18 @@ public class Image extends AbstractImage {
 		if (it2.getValue() == Node.TWO) {
 			if (index <= 2) {
 				it2.goLeft();
-				index++;
-				zoomInAux(it1, it2, index);
+				zoomInAux(it1, it2, index+1);
 
 			} else {
 				it1.addValue(it2.getValue());
 				it1.goLeft();
 				it2.goLeft();
-				zoomInAux(it1, it2, index);
+				zoomInAux(it1, it2, index+1);
 				it1.goUp();
 				it2.goUp();
 				it1.goRight();
 				it2.goRight();
-				zoomInAux(it1, it2, index);
+				zoomInAux(it1, it2, index+1);
 				it1.goUp();
 				it2.goUp();
 			}
