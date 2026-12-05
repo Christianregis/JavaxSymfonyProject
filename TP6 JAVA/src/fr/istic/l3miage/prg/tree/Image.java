@@ -140,7 +140,7 @@ public class Image extends AbstractImage {
 		Iterator<Node> it1 = this.iterator();
 		it1.clear();
 		Iterator<Node> it2 = image2.iterator();
-		mirrorVAux(it1, it2, true);
+		mirrorVAux(it1, it2, false);
 	}
 
 	/**
@@ -158,26 +158,26 @@ public class Image extends AbstractImage {
 		}
 
 		it1.addValue(Node.TWO);
-		if (isMirror) {
+		if (!isMirror) {
 			it1.goRight();
 			it2.goLeft();
-			mirrorVAux(it1, it2, false);
+			mirrorVAux(it1, it2, true);
 
 			it1.goUp();
 			it2.goUp();
 			it1.goLeft();
 			it2.goRight();
-			mirrorVAux(it1, it2, false);
+			mirrorVAux(it1, it2, true);
 		} else {
 			it1.goLeft();
 			it2.goLeft();
-			mirrorVAux(it1, it2, true);
+			mirrorVAux(it1, it2, false);
 
 			it1.goUp();
 			it2.goUp();
 			it1.goRight();
 			it2.goRight();
-			mirrorVAux(it1, it2, true);
+			mirrorVAux(it1, it2, false);
 		}
 
 		it1.goUp();
@@ -298,8 +298,10 @@ public class Image extends AbstractImage {
 	public void zoomOut(AbstractImage image2) {
 		Iterator<Node> it1 = this.iterator();
 		it1.clear();
+
 		Iterator<Node> it2 = image2.iterator();
 
+		// Le quart supérieur gauche est construit, les trois autres quart sont éteints.
 		it1.addValue(Node.TWO);
 		it1.goRight();
 		it1.addValue(Node.ZERO);
@@ -324,6 +326,7 @@ public class Image extends AbstractImage {
 			it1.addValue(it2.getValue());
 		} else if (level == 14) {
 			it1.addValue(Node.ZERO);
+		
 		} else {
 			it1.addValue(Node.TWO);
 
