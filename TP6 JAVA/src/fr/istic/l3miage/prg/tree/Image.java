@@ -461,12 +461,47 @@ public class Image extends AbstractImage {
 	 */
 	@Override
 	public boolean testDiagonal() {
-		System.out.println();
-		System.out.println("-------------------------------------------------");
-		System.out.println("Fonction a ecrire");
-		System.out.println("-------------------------------------------------");
-		System.out.println();
-		return false;
+		Iterator<Node> it = this.iterator();
+		return testDiagonalAux(it, 0, 0, 0, 255, 255);
+	}
+
+	private boolean testDiagonalAux(Iterator<Node> it, int rank, int xMin, int yMin, int xMax, int yMax) {
+		if (Math.max(xMin, yMin) > Math.min(xMax, yMax)) {
+			return true;
+		}
+		if (it.getValue() == Node.ONE) {
+			return true;
+		}
+		if (it.getValue() == Node.ZERO) {
+			return false;
+		}
+
+		boolean first;
+		boolean second;
+		if (rank % 2 == 0) {
+			int yMiddle = (yMin + yMax) / 2;
+			it.goLeft();
+			first = testDiagonalAux(it, rank + 1, xMin, yMin, xMax, yMiddle);
+			it.goUp();
+			if (!first) {
+				return false;
+			}
+			it.goRight();
+			second = testDiagonalAux(it, rank + 1, xMin, yMiddle + 1, xMax, yMax);
+			it.goUp();
+		} else {
+			int xMiddle = (xMin + xMax) / 2;
+			it.goLeft();
+			first = testDiagonalAux(it, rank + 1, xMin, yMin, xMiddle, yMax);
+			it.goUp();
+			if (!first) {
+				return false;
+			}
+			it.goRight();
+			second = testDiagonalAux(it, rank + 1, xMiddle + 1, yMin, xMax, yMax);
+			it.goUp();
+		}
+		return second;
 	}
 
 	/**
