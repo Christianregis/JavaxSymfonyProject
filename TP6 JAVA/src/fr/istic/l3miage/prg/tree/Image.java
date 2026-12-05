@@ -300,44 +300,47 @@ public class Image extends AbstractImage {
 		Iterator<Node> it1 = this.iterator();
 		it1.clear();
 		Iterator<Node> it2 = image2.iterator();
-		if (it2.getValue() == Node.ZERO) {
-			it1.addValue(Node.ZERO);
-			return;
-		}
-		zoomOutAux(it1, it2, 1);
+
+		it1.addValue(Node.TWO);
+		it1.goRight();
+		it1.addValue(Node.ZERO);
+		it1.goUp();
+		it1.goLeft();
+		it1.addValue(Node.TWO);
+		it1.goRight();
+		it1.addValue(Node.ZERO);
+		it1.goUp();
+		it1.goLeft();
+
+		zoomOutAux(it1, it2, 0);
+
+		it1.goUp();
+		fusion(it1);
+		it1.goUp();
+		fusion(it1);
 	}
 
-	private void zoomOutAux(Iterator<Node> it1, Iterator<Node> it2, int rank) {
-		if (it1.getValue() == Node.TWO && rank <= 2) {
-			it1.goRight();
-			it1.clear();
+	private void zoomOutAux(Iterator<Node> it1, Iterator<Node> it2, int level) {
+		if (it2.getValue() != Node.TWO) {
+			it1.addValue(it2.getValue());
+		} else if (level == 14) {
 			it1.addValue(Node.ZERO);
-			it1.goUp();
-			it1.goLeft();
-			rank++;
-			zoomOutAux(it1, it2, rank);
-		}
-
-		else if ((it1.getValue() == Node.ZERO || it1.getValue() == Node.ONE) && rank <= 2) {
-			it1.remove();
+		} else {
 			it1.addValue(Node.TWO);
-			it1.goLeft();
-			rank++;
-			zoomOutAux(it1, it2, rank);
-			it1.goUp();
-			it1.goRight();
-			it1.addValue(Node.ZERO);
-			it1.goUp();
-		}
 
-		if (rank > 2) {
-			it1.goRight();
-			it1.clear();
-			it1.addValue(Node.ZERO);
-			it1.goUp();
 			it1.goLeft();
-			affectAux(it1, it2);
+			it2.goLeft();
+			zoomOutAux(it1, it2, level + 1);
 			it1.goUp();
+			it2.goUp();
+
+			it1.goRight();
+			it2.goRight();
+			zoomOutAux(it1, it2, level + 1);
+			it1.goUp();
+			it2.goUp();
+
+			fusion(it1);
 		}
 	}
 
@@ -390,6 +393,11 @@ public class Image extends AbstractImage {
 		fusion(it1);
 	}
 
+	/**
+	 * Fusionne les nœuds fils de it si leur valeur est identique.
+	 * 
+	 * @param it itérateur sur le nœud à fusionner
+	 */
 	private void fusion(Iterator<Node> it) {
 		it.goLeft();
 		Node left = it.getValue();
@@ -555,12 +563,41 @@ public class Image extends AbstractImage {
 	 */
 	@Override
 	public boolean sameLeaf(int x1, int y1, int x2, int y2) {
-		System.out.println();
-		System.out.println("-------------------------------------------------");
-		System.out.println("Fonction a ecrire");
-		System.out.println("-------------------------------------------------");
-		System.out.println();
-		return false;
+		Iterator<Node> it = this.iterator();
+		if (x1 == x2 && y1 == y2) {
+			return true;
+		}
+		return sameLeafAux(it, 0, x1, y1, x2, y2, 0, 0, 255, 255);
+	}
+
+	private boolean sameLeafAux(Iterator<Node> it, int rank, int x1, int y1, int x2, int y2, int xMin, int yMin,
+			int xMax, int yMax) {
+		if (it.getValue() != Node.TWO) {
+			return true;
+		}
+		if (rank % 2 == 0) {
+			int yMiddle = (yMin + yMax) / 2;
+			if (y1 <= yMiddle && y2 <= yMiddle) {
+				it.goLeft();
+				return sameLeafAux(it, rank + 1, x1, y1, x2, y2, xMin, yMin, xMax, yMiddle);
+			} else if (y1 > yMiddle && y2 > yMiddle) {
+				it.goRight();
+				return sameLeafAux(it, rank + 1, x1, y1, x2, y2, xMin, yMiddle + 1, xMax, yMax);
+			} else {
+				return false;
+			}
+		} else {
+			int xMiddle = (xMin + xMax) / 2;
+			if (x1 <= xMiddle && x2 <= xMiddle) {
+				it.goLeft();
+				return sameLeafAux(it, rank + 1, x1, y1, x2, y2, xMin, yMin, xMiddle, yMax);
+			} else if (x1 > xMiddle && x2 > xMiddle) {
+				it.goRight();
+				return sameLeafAux(it, rank + 1, x1, y1, x2, y2, xMiddle + 1, yMin, xMax, yMax);
+			} else {
+				return false;
+			}
+		}
 	}
 
 	/**
